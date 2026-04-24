@@ -1,0 +1,78 @@
+[2026-04-22 09:59:58] INFO: Initializing system modules
+[2026-04-22 10:00:01] INFO: Server started successfully
+[2026-04-22 10:00:03] INFO: Loading configuration files
+[2026-04-22 10:00:05] INFO: User login successful - user_id=101
+[2026-04-22 10:00:06] INFO: User login successful - user_id=102
+[2026-04-22 10:00:07] INFO: User login successful - user_id=103
+[2026-04-22 10:00:08] INFO: User login successful - user_id=104
+
+[2026-04-22 10:00:10] ERROR: Database connection failed
+[2026-04-22 10:00:11] ERROR: Database connection failed
+[2026-04-22 10:00:12] ERROR: Database connection failed
+[2026-04-22 10:00:13] ERROR: Database connection failed
+[2026-04-22 10:00:14] INFO: Retrying database connection
+[2026-04-22 10:00:15] INFO: Database connection established
+
+[2026-04-22 10:00:20] WARN: High memory usage detected
+[2026-04-22 10:00:21] WARN: High memory usage detected
+[2026-04-22 10:00:22] WARN: High memory usage detected
+
+[2026-04-22 10:00:25] ERROR: API request timeout
+[2026-04-22 10:00:26] ERROR: API request timeout
+[2026-04-22 10:00:27] ERROR: API request timeout
+[2026-04-22 10:00:28] INFO: Retrying API request
+[2026-04-22 10:00:29] INFO: API request successful
+
+[2026-04-22 10:00:30] INFO: User logout - user_id=101
+[2026-04-22 10:00:31] INFO: User logout - user_id=102
+[2026-04-22 10:00:32] INFO: User logout - user_id=103
+
+[2026-04-22 10:00:35] ERROR: Disk space low
+[2026-04-22 10:00:36] ERROR: Disk space low
+[2026-04-22 10:00:37] WARN: Disk usage above threshold
+[2026-04-22 10:00:38] INFO: Cleaning temporary files
+[2026-04-22 10:00:39] INFO: Cleanup completed
+
+[2026-04-22 10:00:45] ERROR: Unauthorized access attempt detected
+[2026-04-22 10:00:46] ERROR: Unauthorized access attempt detected
+[2026-04-22 10:00:47] WARN: Multiple failed login attempts
+[2026-04-22 10:00:48] INFO: Security alert triggered
+[2026-04-22 10:00:49] INFO: Admin notified
+
+[2026-04-22 10:01:00] INFO: User login successful - user_id=105
+[2026-04-22 10:01:01] INFO: User login successful - user_id=106
+[2026-04-22 10:01:02] INFO: User login successful - user_id=107
+
+[2026-04-22 10:01:05] ERROR: Database connection failed
+[2026-04-22 10:01:06] ERROR: Database connection failed
+[2026-04-22 10:01:07] INFO: Retrying database connection
+[2026-04-22 10:01:08] INFO: Database connection established
+
+[2026-04-22 10:01:10] WARN: High CPU usage detected
+[2026-04-22 10:01:11] WARN: High CPU usage detected
+[2026-04-22 10:01:12] WARN: High CPU usage detected
+
+[2026-04-22 10:01:15] ERROR: API request timeout
+[2026-04-22 10:01:16] ERROR: API request timeout
+[2026-04-22 10:01:17] INFO: Retrying API request
+[2026-04-22 10:01:18] INFO: API request successful
+
+[2026-04-22 10:01:20] INFO: User logout - user_id=105
+[2026-04-22 10:01:21] INFO: User logout - user_id=106
+
+[2026-04-22 10:01:25] ERROR: Disk space low
+[2026-04-22 10:01:26] ERROR: Disk space low
+[2026-04-22 10:01:27] WARN: Disk usage above threshold
+[2026-04-22 10:01:28] INFO: Cleaning temporary files
+[2026-04-22 10:01:29] INFO: Cleanup completed
+
+[2026-04-22 10:01:35] ERROR: Unauthorized access attempt detected
+[2026-04-22 10:01:36] ERROR: Unauthorized access attempt detected
+[2026-04-22 10:01:37] WARN: Multiple failed login attempts
+[2026-04-22 10:01:38] INFO: Security alert triggered
+[2026-04-22 10:01:39] INFO: Admin notified
+
+[2026-04-22 10:01:45] INFO: Server running normally
+[2026-04-22 10:01:50] INFO: Health check passed
+[2026-04-22 10:01:55] INFO: Backup process started
+[2026-04-22 10:02:00] INFO: Backup process completed

@@ -1,0 +1,224 @@
+
+================================================================
+  THEORY SCRIPT — Efficient Log Compression Using Hybrid String Algorithms
+  Upload this file to ChatGPT for theory questions & viva preparation
+================================================================
+
+----------------------------------------------------------------
+1. PROJECT OVERVIEW
+----------------------------------------------------------------
+This project implements a lossless log compression system using a
+hybrid combination of string algorithms. The system compresses large
+log files, detects repeated patterns, and supports full decompression.
+
+Core idea: Log files are highly repetitive. The same error messages,
+timestamps, and status lines repeat hundreds of times. We exploit this
+repetition using multiple algorithms working together.
+
+----------------------------------------------------------------
+2. ALGORITHMS USED — WHERE AND WHY
+----------------------------------------------------------------
+
+A) RUN-LENGTH ENCODING (RLE)
+   - Where used: Compression stage (one of 3 compressors)
+   - What it does: Encodes consecutive repeated characters
+     Example: "AAAAAAA" → "~7A"  (saves space when count > 3)
+   - Time Complexity: O(n)
+   - Space Complexity: O(n)
+   - Best for: Data with long runs of same character
+   - DSA used: Array traversal, StringBuilder
+
+B) LZ77 COMPRESSION
+   - Where used: Compression stage (one of 3 compressors)
+   - What it does: Uses a sliding window to find repeated substrings.
+     Encodes as (offset, length, next_char) tuples.
+     Example: "abcabc" → "<0,0,a><0,0,b><0,0,c><3,3,>" 
+   - Time Complexity: O(n × W) where W = window size
+   - Space Complexity: O(W) for the window
+   - Best for: Data with repeated substrings at varying positions
+   - DSA used: Sliding window, ArrayList of tokens, greedy matching
+
+C) DICTIONARY-BASED COMPRESSION
+   - Where used: Compression stage (one of 3 compressors)
+   - What it does: Replaces repeated log lines with short integer IDs.
+     Builds a HashMap of line → ID mappings.
+     Example: "[10:01] ERROR: DB failed" → "@0"
+   - Time Complexity: O(n) for compression, O(n) for decompression
+   - Space Complexity: O(k) where k = number of unique lines
+   - Best for: Log files with many repeated full lines
+   - DSA used: HashMap, ArrayList
+
+D) KMP ALGORITHM (Knuth-Morris-Pratt)
+   - Where used: Analytics tab — Error Pattern Detection
+   - What it does: Finds all occurrences of a pattern in text
+     without backtracking, using the LPS (Longest Proper Prefix
+     which is also Suffix) array.
+   - Time Complexity: O(n + m) where n=text length, m=pattern length
+   - Space Complexity: O(m) for LPS array
+   - Why better than naive: Naive is O(n×m), KMP is O(n+m)
+   - DSA used: int[] array (LPS), two-pointer technique
+   - In this project: Counts occurrences of ERROR, WARN, FATAL, etc.
+
+E) Z-ALGORITHM
+   - Where used: Hybrid decision engine — Repetition scoring
+   - What it does: Computes Z-array where Z[i] = length of longest
+     substring starting at i which is also a prefix of the string.
+   - Time Complexity: O(n)
+   - Space Complexity: O(n)
+   - In this project: Calculates a "repetition score" to help the
+     Hybrid engine decide which compression algorithm to use.
+   - DSA used: int[] array, two-pointer (L, R window)
+
+F) HYBRID COMPRESSION ENGINE
+   - Where used: Default compression mode
+   - What it does: Runs all 3 compressors and picks the one with
+     the smallest output. Also supports a pipeline mode:
+     Stage 1: Dictionary → Stage 2: LZ77 → Stage 3: RLE
+   - Strategy: Greedy — always pick the locally best option
+   - DSA used: Greedy algorithm, pipeline pattern
+
+----------------------------------------------------------------
+3. DATA STRUCTURES SUMMARY
+----------------------------------------------------------------
+
+| Data Structure     | Used In                        | Purpose                        |
+|--------------------|--------------------------------|--------------------------------|
+| HashMap            | Dictionary Compression         | O(1) line → ID lookup          |
+| int[] Array        | KMP (LPS), Z-Algorithm         | Pattern prefix/suffix tracking |
+| ArrayList          | LZ77 token storage             | Store (offset,len,char) tokens |
+| StringBuilder      | All compressors                | O(n) string building           |
+| Map<String,Int>    | Analytics frequency count      | Count line occurrences         |
+| Sliding Window     | LZ77                           | Find longest repeated match    |
+
+----------------------------------------------------------------
+4. HYBRID DECISION ENGINE — HOW IT WORKS
+----------------------------------------------------------------
+
+Step 1: Analyze input using Z-Algorithm
+        → Calculate repetition score
+
+Step 2: Check line duplication ratio
+        → Count unique lines vs total lines
+
+Step 3: Check consecutive character ratio
+        → Count how many adjacent chars are same
+
+Step 4: Decision rules:
+        if consecutiveCharRatio > 0.3  → use RLE
+        if lineRepetitionRatio > 0.5   → use DICT
+        if repetitionScore > 100       → use LZ77
+        else                           → use HYBRID pipeline
+
+Step 5: In HYBRID mode, run all 3 and pick smallest output (greedy)
+
+----------------------------------------------------------------
+5. TIME & SPACE COMPLEXITY COMPARISON
+----------------------------------------------------------------
+
+| Algorithm   | Time Complexity | Space Complexity | Best Case Input        |
+|-------------|-----------------|------------------|------------------------|
+| RLE         | O(n)            | O(n)             | Repeated characters    |
+| LZ77        | O(n × W)        | O(W + n)         | Repeated substrings    |
+| Dictionary  | O(n)            | O(k)             | Repeated full lines    |
+| KMP         | O(n + m)        | O(m)             | Pattern search         |
+| Z-Algorithm | O(n)            | O(n)             | Repetition detection   |
+| Hybrid      | O(n)            | O(n)             | Mixed log patterns     |
+
+----------------------------------------------------------------
+6. WHY LOSSLESS COMPRESSION?
+----------------------------------------------------------------
+Log files must be reproduced exactly for debugging and auditing.
+Any lossy compression would corrupt timestamps, error codes, or
+stack traces. All algorithms here guarantee 100% exact recovery.
+
+Proof of losslessness:
+- RLE: reverse by expanding ~countChar back to original
+- LZ77: reverse by following (offset, length) back references
+- Dictionary: reverse by looking up ID → original line in HashMap
+
+----------------------------------------------------------------
+7. REAL-WORLD APPLICATIONS
+----------------------------------------------------------------
+- Server log archival (reduce storage costs)
+- Log transmission over network (reduce bandwidth)
+- Log indexing systems (faster search on compressed data)
+- Audit trail compression (compliance storage)
+
+----------------------------------------------------------------
+8. KEY INTERVIEW / VIVA QUESTIONS
+----------------------------------------------------------------
+
+Q1: Why use KMP instead of String.contains() for pattern detection?
+A:  String.contains() is O(n×m) in worst case. KMP is O(n+m) always.
+    For large log files with thousands of lines, this matters.
+
+Q2: What is the LPS array in KMP?
+A:  LPS[i] = length of longest proper prefix of pattern[0..i]
+    which is also a suffix. It allows KMP to skip re-comparisons
+    after a mismatch, avoiding backtracking.
+
+Q3: How does Z-Algorithm differ from KMP?
+A:  KMP finds a specific pattern in text. Z-Algorithm computes
+    for every position how long the match with the prefix is.
+    Z is better for repetition analysis; KMP is better for
+    specific pattern search.
+
+Q4: Why is Dictionary compression best for log files?
+A:  Log files have very high line-level repetition. The same
+    "[ERROR] DB failed" line may appear 1000 times. Replacing
+    each 25-char line with "@0" (2 chars) gives ~92% compression
+    on that line alone.
+
+Q5: What is the sliding window in LZ77?
+A:  A fixed-size buffer of recently seen data. When compressing,
+    we look back into this window to find the longest match for
+    the current position. Larger window = better compression but
+    slower speed.
+
+Q6: What is the time complexity of the Hybrid engine?
+A:  O(n) overall. Each individual algorithm is O(n) or O(n×W).
+    The decision step (Z-score) is O(n). Total is dominated by
+    the chosen compression algorithm.
+
+Q7: How does decompression work for Hybrid?
+A:  Reverse the pipeline in opposite order:
+    Compressed → RLE decompress → LZ77 decompress → Dict decompress
+    Each step is the exact inverse of its compression step.
+
+Q8: What DSA concept is the Hybrid engine based on?
+A:  Greedy Algorithm — at each decision point, pick the locally
+    optimal algorithm (smallest output size) without reconsidering.
+
+Q9: Why embed the dictionary inside the compressed file?
+A:  To make the system self-contained. Without the dictionary,
+    decompression is impossible. Embedding it ensures one file
+    is sufficient for full recovery.
+
+Q10: What is the worst case for LZ77?
+A:   Random data with no repetition. Every character becomes a
+     literal token <0,0,char>, making output LARGER than input.
+     This is why the Hybrid engine falls back to Dictionary or RLE
+     when LZ77 doesn't help.
+
+----------------------------------------------------------------
+9. PROJECT MODULES SUMMARY
+----------------------------------------------------------------
+
+Module               | File                    | Role
+---------------------|-------------------------|---------------------------
+Main Entry           | Main.java               | CLI menu driver
+Hybrid Compressor    | HybridCompressor.java   | Decision engine + pipeline
+RLE Compressor       | RLECompressor.java      | Run-length encoding
+LZ77 Compressor      | LZCompressor.java       | Sliding window compression
+Dictionary           | DictionaryCompressor.java| HashMap-based encoding
+KMP                  | KMP.java                | Pattern search O(n+m)
+Z-Algorithm          | ZAlgorithm.java         | Repetition scoring O(n)
+Decompressor         | HybridDecompressor.java | Reverse pipeline
+Performance          | PerformanceAnalyzer.java| Benchmarking all algorithms
+Streaming            | StreamingCompressor.java| Real-time batch compression
+Web UI               | index.html + compressor.js | Browser-based interface
+
+================================================================
+  END OF THEORY SCRIPT
+  Project: Efficient Log Compression Using Hybrid String Algorithms
+================================================================

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Decompression Test</title>
+</head>
+<body>
+  <h1>Decompression Test</h1>
+  <button onclick="testDecompress()">Test Decompress</button>
+  <pre id="output"></pre>
+
+  <script src="compressor.js"></script>
+  <script>
+    function testDecompress() {
+      const compressed = `@0
+@1
+@2
+@3
+@4`;
+
+      const dictionary = `0:[10:01] ERROR: DB failed
+1:[10:02] ERROR: DB failed
+2:[10:03] INFO: Retry
+3:[10:04] ERROR: DB failed
+4:[10:05] WARN: High memory usage`;
+
+      console.log('Compressed:', compressed);
+      console.log('Dictionary:', dictionary);
+      
+      const result = HybridCompressor.decompress(compressed, dictionary);
+      
+      console.log('Result:', result);
+      document.getElementById('output').textContent = result;
+    }
+  </script>
+</body>
+</html>

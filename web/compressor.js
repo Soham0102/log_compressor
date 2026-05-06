@@ -35,6 +35,7 @@ const HybridCompressor = (() => {
   }
 
   // ── LZ77 ─────────────────────────────────────────────────────────────────
+  // Token format: [offset,length,charCode] using charCode avoids delimiter conflicts
   function lz77Compress(data) {
     const WINDOW = 256, LOOKAHEAD = 18;
     let out = '', pos = 0;
@@ -50,11 +51,11 @@ const HybridCompressor = (() => {
       }
 
       if (bestLen > 2) {
-        const next = pos + bestLen < data.length ? data[pos + bestLen] : '\0';
-        out += `<${bestOff},${bestLen},${next}>`;
+        const nextCode = pos + bestLen < data.length ? data.charCodeAt(pos + bestLen) : -1;
+        out += `[${bestOff},${bestLen},${nextCode}]`;
         pos += bestLen + 1;
       } else {
-        out += `<0,0,${data[pos]}>`;
+        out += `[0,0,${data.charCodeAt(pos)}]`;
         pos++;
       }
     }
@@ -64,45 +65,90 @@ const HybridCompressor = (() => {
   function lz77Decompress(data) {
     let out = '', i = 0;
     while (i < data.length) {
+      if (data[i] === '[') {
+        i++; // skip '['
+        let offStr = '';
+        while (i < data.length && data[i] !== ',') offStr += data[i++];
+        i++; // skip ','
+        let lenStr = '';
+        while (i < data.length && data[i] !== ',') lenStr += data[i++];
+        i++; // skip ','
+        let codeStr = '';
+        while (i < data.length && data[i] !== ']') codeStr += data[i++];
+        i++; // skip ']'
+
+        const offset = parseInt(offStr);
+        const length = parseInt(lenStr);
+        const code   = parseInt(codeStr);
+
+        if (length > 0) {
+          const start = out.length - offset;
+          for (let j = 0; j < length; j++) out += out[start + j];
+        }
+        if (code >= 0) out += String.fromCharCode(code);
+      } else {
+        out += data[i++];
+      }
+    }
+    return out;
+  }
+
+  // ── LZ77 legacy decompressor (old <offset,length,char> format) ───────────
+  function lz77DecompressLegacy(data) {
+    let out = '', i = 0;
+    while (i < data.length) {
       if (data[i] === '<') {
         i++;
         let offStr = '';
-        while (data[i] !== ',') offStr += data[i++]; i++;
+        while (i < data.length && data[i] !== ',') offStr += data[i++]; i++;
         let lenStr = '';
-        while (data[i] !== ',') lenStr += data[i++]; i++;
-        const nextChar = data[i]; i += 2;
+        while (i < data.length && data[i] !== ',') lenStr += data[i++]; i++;
+        let nextChar = '';
+        while (i < data.length && data[i] !== '>') nextChar += data[i++];
+        i++; // skip '>'
         const offset = parseInt(offStr), length = parseInt(lenStr);
         if (length > 0) {
           const start = out.length - offset;
           for (let j = 0; j < length; j++) out += out[start + j];
         }
-        if (nextChar !== '\0') out += nextChar;
-      } else i++;
+        if (nextChar !== '\0' && nextChar !== '') out += nextChar;
+      } else {
+        out += data[i++];
+      }
     }
     return out;
   }
 
+
   // ── DICTIONARY ───────────────────────────────────────────────────────────
+  // Strips the timestamp prefix so lines with different timestamps but the same
+  // message (e.g. "ERROR: Database connection failed") share one dictionary entry.
+  // Compressed format: @ID|timestamp_prefix  so originals are fully restored.
+  function extractMessage(line) {
+    const m = line.match(/^(\[?[\d\-\/]+ [\d:]+\]?\s*)(.+)$/);
+    return m ? { prefix: m[1], message: m[2] } : { prefix: '', message: line };
+  }
+
   function dictCompress(data) {
     const lines = data.split('\n');
     const dict = {}, dictLines = [];
     let id = 0, compressed = '';
 
     for (const line of lines) {
-      if (!(line in dict)) {
-        dict[line] = id;
-        dictLines.push(`${id}:${line}`);
+      if (!line.trim()) { compressed += '\n'; continue; }
+      const { prefix, message } = extractMessage(line);
+      if (!(message in dict)) {
+        dict[message] = id;
+        dictLines.push(`${id}:${message}`);
         id++;
       }
-      compressed += `@${dict[line]}\n`;
+      compressed += `@${dict[message]}|${prefix}\n`;
     }
     return { compressed, dictionary: dictLines.join('\n'), algorithm: 'DICT' };
   }
 
   function dictDecompress(compressed, dictionary) {
-    if (!dictionary || !dictionary.trim()) {
-      return compressed;
-    }
+    if (!dictionary || !dictionary.trim()) return compressed;
     const dictMap = new Map();
     for (const line of dictionary.split('\n')) {
       const colonIndex = line.indexOf(':');
@@ -114,34 +160,15 @@ const HybridCompressor = (() => {
     for (const line of compressed.split('\n')) {
       const trimmed = line.trim();
       if (trimmed.startsWith('@')) {
-        const id = trimmed.substring(1);
-        result.push(dictMap.has(id) ? dictMap.get(id) : line);
+        const pipeIdx = trimmed.indexOf('|');
+        const id      = pipeIdx >= 0 ? trimmed.substring(1, pipeIdx) : trimmed.substring(1);
+        const prefix  = pipeIdx >= 0 ? trimmed.substring(pipeIdx + 1) : '';
+        result.push(dictMap.has(id) ? prefix + dictMap.get(id) : line);
       } else if (trimmed.length > 0) {
         result.push(line);
       }
     }
     return result.join('\n');
-  }
-
-  // ── BUNDLE: pack compressed + dictionary into one file ───────────────────
-  function bundle(compressed, dictionary) {
-    return `===DICTIONARY===\n${dictionary}\n===COMPRESSED===\n${compressed}`;
-  }
-
-  function unbundle(bundled) {
-    const dictMarker = '===DICTIONARY===\n';
-    const compMarker = '\n===COMPRESSED===\n';
-    const dictStart = bundled.indexOf(dictMarker);
-    const compStart = bundled.indexOf(compMarker);
-
-    if (dictStart === -1 || compStart === -1) {
-      // Old format or plain compressed — no dictionary embedded
-      return { compressed: bundled, dictionary: '' };
-    }
-
-    const dictionary = bundled.substring(dictStart + dictMarker.length, compStart);
-    const compressed = bundled.substring(compStart + compMarker.length);
-    return { compressed, dictionary };
   }
 
   // ── Z-ALGORITHM (for analysis) ───────────────────────────────────────────
@@ -190,29 +217,13 @@ const HybridCompressor = (() => {
 
   // ── HYBRID PIPELINE ──────────────────────────────────────────────────────
   function hybridCompress(data) {
-    const s1 = dictCompress(data);
-    const s2 = lz77Compress(s1.compressed);
-    const s3 = rleCompress(s2.compressed);
-    // Bundle dictionary into the compressed output
-    return {
-      compressed: bundle(s3.compressed, s1.dictionary),
-      dictionary: s1.dictionary,
-      algorithm: 'HYBRID'
-    };
-  }
-
-  // ── HYBRID PIPELINE ──────────────────────────────────────────────────────
-  function hybridCompress(data) {
-    // Stage 1: Dictionary compression (for repeated lines)
+    // Stage 1: Dictionary (repeated lines → IDs)
     const stage1 = dictCompress(data);
-    
-    // Stage 2: LZ77 on the dictionary-compressed output
+    // Stage 2: LZ77 (repeated substrings in dict output)
     const stage2 = lz77Compress(stage1.compressed);
-    
-    // Stage 3: RLE on the LZ77 output
+    // Stage 3: RLE (remaining character runs)
     const stage3 = rleCompress(stage2.compressed);
-    
-    // Return the final compressed data with original dictionary
+
     return {
       compressed: stage3.compressed,
       dictionary: stage1.dictionary,
@@ -223,11 +234,11 @@ const HybridCompressor = (() => {
   // ── PUBLIC API ───────────────────────────────────────────────────────────
   function compress(data, algo) {
     let result;
-    
+
     switch (algo) {
-      case 'RLE':    result = rleCompress(data); break;
-      case 'LZ77':   result = lz77Compress(data); break;
-      case 'DICT':   result = dictCompress(data); break;
+      case 'RLE':    result = rleCompress(data);    break;
+      case 'LZ77':   result = lz77Compress(data);   break;
+      case 'DICT':   result = dictCompress(data);   break;
       case 'HYBRID': result = hybridCompress(data); break;
       default: {
         // Auto-select: try all and pick smallest
@@ -243,10 +254,10 @@ const HybridCompressor = (() => {
       }
     }
 
-    // Bundle into one file
+    // Always bundle algorithm tag + dictionary into the output file so decompression is self-contained
     const bundled = result.dictionary
-      ? `===DICTIONARY===\n${result.dictionary}\n===COMPRESSED===\n${result.compressed}`
-      : result.compressed;
+      ? `===ALGORITHM===\n${result.algorithm}\n===DICTIONARY===\n${result.dictionary}\n===COMPRESSED===\n${result.compressed}`
+      : `===ALGORITHM===\n${result.algorithm}\n===COMPRESSED===\n${result.compressed}`;
 
     return {
       bundled,
@@ -256,35 +267,68 @@ const HybridCompressor = (() => {
     };
   }
 
-  function decompress(bundledOrCompressed, dictionary) {
+  function decompress(bundledOrCompressed) {
     if (!bundledOrCompressed || !bundledOrCompressed.trim()) return '';
 
-    let comp = bundledOrCompressed;
-    let dict = dictionary || '';
+    let comp = bundledOrCompressed.trim();
+    let dict = '';
+    let algo = '';
 
-    // Extract embedded dictionary if present
-    if (bundledOrCompressed.includes('===DICTIONARY===')) {
-      const dictStart = bundledOrCompressed.indexOf('===DICTIONARY===\n') + '===DICTIONARY===\n'.length;
+    // Parse algorithm tag
+    if (comp.includes('===ALGORITHM===')) {
+      const algoMarker = '===ALGORITHM===\n';
+      const algoStart  = comp.indexOf(algoMarker) + algoMarker.length;
+      const algoEnd    = comp.indexOf('\n', algoStart);
+      algo = comp.substring(algoStart, algoEnd).trim();
+      comp = comp.substring(algoEnd + 1);
+    }
+
+    // Parse dictionary
+    if (comp.includes('===DICTIONARY===')) {
+      const dictMarker = '===DICTIONARY===\n';
       const compMarker = '\n===COMPRESSED===\n';
-      const compStart  = bundledOrCompressed.indexOf(compMarker);
-      dict = bundledOrCompressed.substring(dictStart, compStart);
-      comp = bundledOrCompressed.substring(compStart + compMarker.length);
+      const dictStart  = comp.indexOf(dictMarker) + dictMarker.length;
+      const compStart  = comp.indexOf(compMarker);
+      dict = comp.substring(dictStart, compStart);
+      comp = comp.substring(compStart + compMarker.length);
+    } else if (comp.includes('===COMPRESSED===')) {
+      comp = comp.substring(comp.indexOf('===COMPRESSED===\n') + '===COMPRESSED===\n'.length);
     }
 
-    // Detect format and decompress (reverse order for hybrid)
-    // Hybrid: RLE -> LZ77 -> Dictionary (reverse of compression)
-    if (comp.includes('<') && comp.includes('~') && dict.trim()) {
-      // Full hybrid pipeline detected
-      const afterRLE  = rleDecompress(comp);
-      const afterLZ77 = lz77Decompress(afterRLE);
-      return dictDecompress(afterLZ77, dict);
+    // Route decompression based on algorithm tag
+    switch (algo) {
+      case 'HYBRID': {
+        const afterRLE  = rleDecompress(comp);
+        // support both new [o,l,c] and legacy <o,l,char> token formats
+        const afterLZ77 = afterRLE.includes('[') ? lz77Decompress(afterRLE) : lz77DecompressLegacy(afterRLE);
+        return dictDecompress(afterLZ77, dict);
+      }
+      case 'DICT':
+        return dictDecompress(comp, dict);
+      case 'LZ77':
+        return lz77Decompress(comp);
+      case 'RLE':
+        return rleDecompress(comp);
+      default: {
+        // Legacy file — no algorithm tag, best-effort detection
+        if (dict.trim()) {
+          // Had a dictionary — was either DICT-only or HYBRID
+          // Try DICT first (just map @N tokens)
+          const dictOnly = dictDecompress(comp, dict);
+          // If result looks like it still has LZ77 tokens, it was HYBRID
+          if (dictOnly.includes('[0,0,') || dictOnly.includes('<0,0,')) {
+            const afterRLE  = rleDecompress(comp);
+            const afterLZ77 = afterRLE.includes('[') ? lz77Decompress(afterRLE) : lz77DecompressLegacy(afterRLE);
+            return dictDecompress(afterLZ77, dict);
+          }
+          return dictOnly;
+        }
+        if (comp.includes('[') && comp.includes(',')) return lz77Decompress(comp);
+        if (comp.startsWith('<') && comp.includes(',')) return lz77DecompressLegacy(comp);
+        if (comp.includes('~')) return rleDecompress(comp);
+        return comp;
+      }
     }
-    
-    // Single algorithm formats
-    if (comp.includes('@') && dict.trim()) return dictDecompress(comp, dict);
-    if (comp.includes('<') && comp.includes(',')) return lz77Decompress(comp);
-    if (comp.includes('~')) return rleDecompress(comp);
-    return comp;
   }
 
   return { compress, decompress, zScore };

@@ -1,30 +1,50 @@
-[10:01] ERROR: DB failed
-[10:02] ERROR: DB failed
-[10:03] INFO: Retry
-[10:04] ERROR: DB failed
-[10:05] WARN: High memory usage
-[10:06] ERROR: DB failed
-[10:07] INFO: Retry
-[10:08] INFO: Retry
-[10:09] ERROR: Null pointer exception in UserService
-[10:10] ERROR: DB failed
-[10:11] INFO: Request processed successfully
-[10:12] INFO: Request processed successfully
-[10:13] INFO: Request processed successfully
-[10:14] WARN: Disk usage above 80%
-[10:15] ERROR: DB failed
-[10:16] ERROR: DB failed
-[10:17] INFO: Retry
-[10:18] FATAL: Out of memory error
-[10:19] ERROR: DB failed
-[10:20] INFO: Service restarted
-[10:21] ERROR: DB failed
-[10:22] ERROR: DB failed
-[10:23] INFO: Retry
-[10:24] WARN: High memory usage
-[10:25] ERROR: DB failed
-[10:26] INFO: Request processed successfully
-[10:27] INFO: Request processed successfully
-[10:28] ERROR: Timeout after 30 seconds
-[10:29] ERROR: DB failed
-[10:30] INFO: Retry
+[2026-05-06 10:00:01] INFO: Server started successfully
+[2026-05-06 10:00:02] INFO: Loading configuration files
+[2026-05-06 10:00:03] ERROR: Database connection failed
+[2026-05-06 10:00:04] ERROR: Database connection failed
+[2026-05-06 10:00:05] INFO: Retrying database connection
+[2026-05-06 10:00:06] ERROR: Database connection failed
+[2026-05-06 10:00:07] ERROR: Database connection failed
+[2026-05-06 10:00:08] INFO: Retrying database connection
+[2026-05-06 10:00:09] ERROR: Database connection failed
+[2026-05-06 10:00:10] WARN: High memory usage detected
+[2026-05-06 10:00:11] INFO: Request processed successfully
+[2026-05-06 10:00:12] INFO: Request processed successfully
+[2026-05-06 10:00:13] INFO: Request processed successfully
+[2026-05-06 10:00:14] ERROR: Database connection failed
+[2026-05-06 10:00:15] ERROR: Database connection failed
+[2026-05-06 10:00:16] INFO: Retrying database connection
+[2026-05-06 10:00:17] WARN: High memory usage detected
+[2026-05-06 10:00:18] ERROR: Database connection failed
+[2026-05-06 10:00:19] INFO: Request processed successfully
+[2026-05-06 10:00:20] INFO: Request processed successfully
+[2026-05-06 10:00:21] ERROR: Null pointer exception in UserService
+[2026-05-06 10:00:22] ERROR: Database connection failed
+[2026-05-06 10:00:23] ERROR: Database connection failed
+[2026-05-06 10:00:24] INFO: Retrying database connection
+[2026-05-06 10:00:25] INFO: Request processed successfully
+[2026-05-06 10:00:26] WARN: Disk usage above 80%
+[2026-05-06 10:00:27] ERROR: Database connection failed
+[2026-05-06 10:00:28] ERROR: Database connection failed
+[2026-05-06 10:00:29] INFO: Request processed successfully
+[2026-05-06 10:00:30] INFO: Request processed successfully
+[2026-05-06 10:00:31] ERROR: Database connection failed
+[2026-05-06 10:00:32] WARN: High memory usage detected
+[2026-05-06 10:00:33] INFO: Request processed successfully
+[2026-05-06 10:00:34] ERROR: Database connection failed
+[2026-05-06 10:00:35] ERROR: Database connection failed
+[2026-05-06 10:00:36] INFO: Retrying database connection
+[2026-05-06 10:00:37] INFO: Request processed successfully
+[2026-05-06 10:00:38] ERROR: Database connection failed
+[2026-05-06 10:00:39] WARN: High memory usage detected
+[2026-05-06 10:00:40] ERROR: Database connection failed
+[2026-05-06 10:00:41] INFO: Request processed successfully
+[2026-05-06 10:00:42] ERROR: Database connection failed
+[2026-05-06 10:00:43] ERROR: Database connection failed
+[2026-05-06 10:00:44] FATAL: Out of memory error
+[2026-05-06 10:00:45] ERROR: Database connection failed
+[2026-05-06 10:00:46] INFO: Retrying database connection
+[2026-05-06 10:00:47] INFO: Request processed successfully
+[2026-05-06 10:00:48] ERROR: Database connection failed
+[2026-05-06 10:00:49] WARN: Disk usage above 80%
+[2026-05-06 10:00:50] ERROR: Database connection failed

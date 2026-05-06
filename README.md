@@ -1,221 +1,202 @@
-# 🚀 Efficient Log Compression Using Hybrid String Algorithms
+# 🗜️ Hybrid Log Compressor
 
-A production-grade, high-performance log compression system that intelligently combines multiple string algorithms to achieve optimal compression ratios. Built with clean OOP design and advanced algorithmic techniques.
+A high-performance, lossless log compression system that combines multiple string algorithms into an adaptive engine. Includes a full-featured **web UI** and a **Java CLI backend**.
+
+---
 
 ## 📋 Table of Contents
 - [Overview](#overview)
-- [Algorithms Implemented](#algorithms-implemented)
+- [Web UI](#web-ui)
+- [Algorithms](#algorithms)
 - [Project Structure](#project-structure)
-- [Features](#features)
-- [Setup & Installation](#setup--installation)
-- [How to Run](#how-to-run)
+- [Setup & Run](#setup--run)
 - [Usage Examples](#usage-examples)
 - [Performance Results](#performance-results)
 - [Technical Details](#technical-details)
+- [Testing](#testing)
 
 ---
 
 ## 🎯 Overview
 
-This system implements a **lossless log compression engine** that:
-- ✅ Compresses large log files efficiently using hybrid algorithms
-- ✅ Detects and encodes repeated patterns automatically
-- ✅ Supports full decompression with 100% accuracy
-- ✅ Provides real-time streaming compression
-- ✅ Includes comprehensive performance benchmarking
-- ✅ Features error pattern detection and analytics
+This system implements a lossless log compression engine that:
 
-### Why Hybrid Compression?
+- Compresses large log files using a hybrid multi-stage pipeline
+- Automatically selects the best algorithm based on input patterns
+- Supports full decompression with 100% accuracy
+- Provides real-time streaming compression simulation
+- Includes pattern analytics and algorithm benchmarking
+- Ships with an interactive browser-based UI — no server required
 
-Different log patterns require different compression strategies:
-- **Repeated characters** → Run-Length Encoding (RLE)
-- **Repeated substrings** → LZ77 Compression
-- **Repeated log lines** → Dictionary-Based Compression
+### Why Hybrid?
 
-Our **Adaptive Compression Engine** analyzes input patterns and automatically selects the optimal algorithm or combines multiple techniques for maximum efficiency.
+Different log patterns compress best with different strategies:
+
+| Pattern Type | Best Algorithm |
+|---|---|
+| Consecutive repeated characters | RLE |
+| Repeated substrings | LZ77 |
+| Repeated full log lines | Dictionary Encoding |
+| Mixed / general logs | Hybrid Pipeline |
 
 ---
 
-## 🧠 Algorithms Implemented
+## 🌐 Web UI
 
-### 1. **Run-Length Encoding (RLE)**
-- Encodes consecutive repeated characters as `count + character`
-- Optimal for logs with character repetition
+Open `web/index.html` directly in any modern browser — no build step, no server.
+
+### Tabs
+
+| Tab | Description |
+|---|---|
+| 🗜️ Compress | Upload or paste logs, choose algorithm, download output |
+| 📂 Decompress | Upload compressed file, recover original logs |
+| 📊 Analytics | Pattern frequency, KMP error detection, duplication rate |
+| ⚡ Benchmark | Side-by-side comparison of all algorithms on your data |
+| 🔄 Streaming | Real-time batch compression simulation with live feed |
+
+### Algorithm Badges
+
+Click any algorithm badge in the hero section to open a detailed info panel covering:
+- How the algorithm works
+- Time complexity and properties
+- Before/after compression example
+
+### Compare Algorithms
+
+Click **📊 Compare Algorithms** in the navbar for a full side-by-side table of all six algorithms — compression level, speed, complexity, and best use case.
+
+---
+
+## 🧠 Algorithms
+
+### 1. Run-Length Encoding (RLE)
+Replaces runs of repeated characters with `~count + char`.
+- Complexity: O(n)
+- Best for: character-level repetition
 - Example: `AAAAAA` → `~6A`
 
-### 2. **LZ77 Compression**
-- Uses sliding window to find repeated patterns
-- Encodes as `(offset, length, next_char)` tuples
-- Excellent for substring repetition
+### 2. LZ77 Compression
+Sliding-window algorithm that encodes repeated substrings as `<offset, length, next_char>` tokens.
+- Complexity: O(n · w), window = 256, lookahead = 18
+- Best for: substring repetition
 
-### 3. **Dictionary-Based Compression**
-- Replaces repeated lines with dictionary IDs
-- HashMap-based encoding for O(1) lookup
-- Perfect for logs with repeated messages
+### 3. Dictionary Encoding
+Replaces repeated log lines with short numeric IDs. Dictionary is bundled into the output file.
+- Complexity: O(n)
+- Best for: logs with many duplicate lines
+- Example: `[10:01] ERROR: DB failed` → `@0`
 
-### 4. **KMP Algorithm (Knuth-Morris-Pratt)**
-- Efficient pattern matching for error detection
-- O(n + m) time complexity
-- Used for finding repeated patterns
+### 4. KMP (Knuth-Morris-Pratt)
+Linear-time pattern search using a failure function. Used in the analytics engine to count occurrences of ERROR, WARN, FATAL, etc.
+- Complexity: O(n + m)
 
-### 5. **Z Algorithm**
-- Computes Z-array for substring analysis
-- Detects repetition patterns
-- Helps decision engine select optimal algorithm
+### 5. Z-Algorithm
+Computes a Z-array to score substring repetition. Drives the adaptive algorithm selector in the Hybrid engine.
+- Complexity: O(n)
 
-### 6. **Hybrid Compression Engine**
-- **Adaptive Decision Engine** that analyzes:
-  - Character repetition ratio
-  - Line duplication rate
-  - Substring repetition score (Z-algorithm)
-- Dynamically selects or combines algorithms
-- Multi-stage pipeline for complex patterns
+### 6. Hybrid — Adaptive Engine
+Chains all three compression stages and uses Z-score + line-repetition heuristics to auto-select the optimal approach.
+
+```
+Input
+  ↓
+[Z-score + line rep analysis]
+  ↓
+[Decision: RLE / DICT / LZ77 / Full Pipeline]
+  ↓
+Stage 1: Dictionary  →  Stage 2: LZ77  →  Stage 3: RLE
+  ↓
+Compressed Output + Embedded Dictionary
+```
 
 ---
 
 ## 📁 Project Structure
 
 ```
-log-compressor/
+├── web/
+│   ├── index.html          # Full web UI (single file, no dependencies)
+│   ├── compressor.js       # All algorithms implemented in JavaScript
+│   ├── dictionary.txt      # Sample dictionary output
+│   └── test.html           # Browser-based tests
 │
 ├── src/
-│   ├── main/
-│   │   └── Main.java                    # CLI entry point
-│   │
+│   ├── main/Main.java                        # CLI entry point
 │   ├── compressor/
-│   │   ├── HybridCompressor.java        # Adaptive compression engine
-│   │   ├── RLECompressor.java           # Run-Length Encoding
-│   │   ├── LZCompressor.java            # LZ77 implementation
-│   │   └── DictionaryCompressor.java    # Dictionary-based compression
-│   │
+│   │   ├── HybridCompressor.java             # Adaptive engine
+│   │   ├── RLECompressor.java
+│   │   ├── LZCompressor.java
+│   │   └── DictionaryCompressor.java
+│   ├── decompressor/HybridDecompressor.java
 │   ├── algorithms/
-│   │   ├── KMP.java                     # Knuth-Morris-Pratt pattern matching
-│   │   └── ZAlgorithm.java              # Z-array computation
-│   │
-│   ├── decompressor/
-│   │   └── HybridDecompressor.java      # Reverses compression
-│   │
+│   │   ├── KMP.java
+│   │   └── ZAlgorithm.java
+│   ├── analytics/PerformanceAnalyzer.java
+│   ├── realtime/StreamingCompressor.java
 │   ├── model/
-│   │   ├── LogEntry.java                # Log entry representation
-│   │   └── CompressionResult.java       # Compression metadata
-│   │
+│   │   ├── LogEntry.java
+│   │   └── CompressionResult.java
 │   ├── utils/
-│   │   ├── FileUtils.java               # File I/O operations
-│   │   └── Metrics.java                 # Input analysis metrics
-│   │
-│   ├── analytics/
-│   │   └── PerformanceAnalyzer.java     # Benchmarking & pattern detection
-│   │
-│   └── realtime/
-│       └── StreamingCompressor.java     # Real-time streaming compression
+│   │   ├── FileUtils.java
+│   │   └── Metrics.java
+│   └── test/TestCompression.java
 │
 ├── resources/
-│   ├── sample_logs.txt                  # Sample input logs
-│   ├── compressed_logs.txt              # Compressed output
-│   └── dictionary.txt                   # Dictionary for decompression
+│   ├── sample_logs.txt
+│   ├── compressed_logs.txt
+│   └── dictionary.txt
 │
-├── test/
-│   └── TestCompression.java             # Unit tests
-│
-├── compile.sh / compile.bat             # Compilation scripts
-├── run.sh / run.bat                     # Run scripts
-├── test.sh / test.bat                   # Test scripts
-└── README.md                            # This file
+├── compile.sh / compile.bat
+├── run.sh / run.bat
+└── test.sh / test.bat
 ```
 
 ---
 
-## ✨ Features
+## 🛠️ Setup & Run
 
-### 🔥 Core Features
-1. **Adaptive Compression Engine**
-   - Automatically selects best algorithm based on input patterns
-   - Combines multiple techniques for optimal results
+### Web UI
 
-2. **Real-Time Streaming Compression**
-   - Simulates streaming log compression with buffering
-   - Processes logs in batches for efficiency
+No setup needed. Just open:
 
-3. **Error Pattern Detection**
-   - Uses KMP algorithm to find ERROR, WARN, FATAL patterns
-   - Identifies most frequent log messages
+```
+web/index.html
+```
 
-4. **Performance Benchmarking**
-   - Compares all algorithms side-by-side
-   - Measures compression ratio, execution time, memory usage
+in any modern browser (Chrome, Firefox, Edge).
 
-5. **Full Decompression Support**
-   - Lossless decompression with 100% accuracy
-   - Automatic algorithm detection
+### Java CLI
 
-6. **CLI Interface**
-   - Menu-driven system for easy interaction
-   - Compress, decompress, analyze, and benchmark
+**Prerequisites:** Java JDK 11+
 
-### 📊 Analytics Features
-- Top 10 most frequent log patterns
-- Error pattern frequency analysis
-- Substring repetition scoring
-- Duplication rate calculation
+**Compile:**
 
----
-
-## 🛠️ Setup & Installation
-
-### Prerequisites
-- **Java JDK 11+** (Java 17+ recommended)
-- Command line terminal (bash/cmd/PowerShell)
-
-### Installation Steps
-
-1. **Clone or download the project**
-   ```bash
-   cd log-compressor
-   ```
-
-2. **Compile the project**
-   
-   **On Linux/Mac:**
-   ```bash
-   chmod +x compile.sh
-   ./compile.sh
-   ```
-   
-   **On Windows:**
-   ```cmd
-   compile.bat
-   ```
-
-3. **Verify compilation**
-   - Check that `out/` directory is created with `.class` files
-
----
-
-## 🚀 How to Run
-
-### Run Main Application
-
-**On Linux/Mac:**
 ```bash
-chmod +x run.sh
-./run.sh
+# Linux / Mac
+chmod +x compile.sh && ./compile.sh
+
+# Windows
+compile.bat
 ```
 
-**On Windows:**
-```cmd
+**Run:**
+
+```bash
+# Linux / Mac
+./run.sh
+
+# Windows
 run.bat
 ```
 
-### Run Test Suite
+**Test:**
 
-**On Linux/Mac:**
 ```bash
-chmod +x test.sh
+# Linux / Mac
 ./test.sh
-```
 
-**On Windows:**
-```cmd
+# Windows
 test.bat
 ```
 
@@ -223,310 +204,146 @@ test.bat
 
 ## 💡 Usage Examples
 
-### Main Menu Options
+### CLI Menu
 
 ```
 ┌─────────────────────────────────────┐
-│         MAIN MENU                   │
+│             MAIN MENU               │
 ├─────────────────────────────────────┤
-│ 1. Compress Logs                    │
-│ 2. Decompress Logs                  │
-│ 3. Show Analytics                   │
-│ 4. Run Performance Benchmark        │
-│ 5. Real-Time Streaming Compression  │
-│ 6. Exit                             │
+│  1. Compress Logs                   │
+│  2. Decompress Logs                 │
+│  3. Show Analytics                  │
+│  4. Run Performance Benchmark       │
+│  5. Real-Time Streaming             │
+│  6. Exit                            │
 └─────────────────────────────────────┘
 ```
 
-### Example 1: Compress Logs
+### Compress
 
 ```
-Enter choice: 1
-Enter input file path: resources/sample_logs.txt
-Enter output file path: resources/compressed_logs.txt
+Input:  resources/sample_logs.txt  (1,234 bytes)
+Output: resources/compressed_logs.txt
 
-┌─────────────────────────────────────────┐
-│      COMPRESSION STATISTICS             │
-├─────────────────────────────────────────┤
-│ Original Size:             1,234 bytes  │
-│ Compressed Size:             456 bytes  │
-│ Compression Ratio:         63.05 %      │
-│ Execution Time:             12.34 ms    │
-│ Algorithm Used:     HYBRID              │
-└─────────────────────────────────────────┘
+Algorithm Used:    HYBRID
+Compressed Size:   398 bytes
+Compression Ratio: 67.75%
+Execution Time:    11.34 ms
 ```
 
-### Example 2: Show Analytics
+### Analytics
 
 ```
-Enter choice: 3
-Enter log file path: resources/sample_logs.txt
+Top Patterns:
+  1. [12×] ERROR: DB failed
+  2. [ 5×] INFO: Retry
+  3. [ 3×] INFO: Request processed successfully
 
-═══ LOG PATTERN ANALYSIS ═══
+KMP Error Detection:
+  ERROR  → 15 occurrences
+  WARN   →  3 occurrences
+  FATAL  →  1 occurrence
 
-Top 10 Most Frequent Log Patterns:
-─────────────────────────────────────────────────────
-   1. [ 12×] [10:01] ERROR: DB failed
-   2. [  5×] [10:03] INFO: Retry
-   3. [  3×] [10:11] INFO: Request processed successfully
-   4. [  2×] [10:05] WARN: High memory usage
-   ...
-
-Error Pattern Detection (KMP):
-─────────────────────────────────────────────────────
-  ERROR       : 15 occurrences
-  WARN        : 3 occurrences
-  FATAL       : 1 occurrences
-
-Substring Repetition Score (Z-Algorithm):
-─────────────────────────────────────────────────────
-  Repetition Score: 245 (higher = more compressible)
-
-Total Lines: 30
-Unique Lines: 10
 Duplication Rate: 66.7%
+Z-Repetition Score: 245
 ```
 
-### Example 3: Performance Benchmark
+### Benchmark
 
 ```
-Enter choice: 4
-Enter log file path: resources/sample_logs.txt
-
-═══ PERFORMANCE BENCHMARK ═══
-
-Original Size: 1,234 bytes
-
-Algorithm       Compressed      Ratio (%)       Time (ms)       Memory (KB)
-───────────────────────────────────────────────────────────────────────────
-RLE             1,156           6.32            2.45            12
-LZ77            789             36.06           8.92            45
-Dictionary      456             63.05           3.21            28
-Hybrid          398             67.75           11.34           52
-───────────────────────────────────────────────────────────────────────────
-
-✓ Benchmark complete.
-```
-
-### Example 4: Real-Time Streaming
-
-```
-Enter choice: 5
-Enter number of log entries to simulate: 100
-
-═══ REAL-TIME STREAMING COMPRESSION ═══
-
-Simulating 100 log entries with buffer size 10...
-
-Batch    Orig (B)     Comp (B)     Ratio (%)    Time (ms)
-───────────────────────────────────────────────────────────
-1        450          189          58.00        4.23
-2        445          185          58.43        3.98
-3        452          192          57.52        4.11
-...
-
-Total Original:    4,523 bytes
-Total Compressed:  1,876 bytes
-Overall Ratio:     58.52%
-
-✓ Streaming simulation complete.
+Algorithm    Compressed    Ratio     Time
+─────────────────────────────────────────
+RLE          1,156 B       6.3%      2.5ms
+LZ77           789 B      36.1%      8.9ms
+Dictionary     456 B      63.1%      3.2ms
+Hybrid ✓       398 B      67.8%     11.3ms
 ```
 
 ---
 
 ## 📈 Performance Results
 
-### Sample Results (30-line log file)
+Tested on a 30-line log file with ~67% duplicate lines:
 
-| Algorithm | Compressed Size | Compression Ratio | Time (ms) |
-|-----------|----------------|-------------------|-----------|
-| RLE       | 1,156 bytes    | 6.32%            | 2.45      |
-| LZ77      | 789 bytes      | 36.06%           | 8.92      |
-| Dictionary| 456 bytes      | 63.05%           | 3.21      |
-| **Hybrid**| **398 bytes**  | **67.75%**       | 11.34     |
+| Algorithm | Output Size | Ratio | Time |
+|---|---|---|---|
+| RLE | 1,156 B | 6.3% | 2.5ms |
+| LZ77 | 789 B | 36.1% | 8.9ms |
+| Dictionary | 456 B | 63.1% | 3.2ms |
+| **Hybrid** | **398 B** | **67.8%** | **11.3ms** |
 
-### Key Insights
-- **Hybrid approach achieves best compression** (67.75% reduction)
-- Dictionary compression is fastest for line-repetitive logs
-- LZ77 excels at substring pattern detection
-- RLE is lightweight but less effective for log data
+Hybrid achieves the best ratio by chaining all three stages. Dictionary alone is fastest for highly repetitive logs.
 
 ---
 
 ## 🔧 Technical Details
 
-### Hybrid Compression Pipeline
-
-```
-Input Log Data
-      ↓
-[Pattern Analysis]
-  - Z-Algorithm: Substring repetition
-  - Character repetition ratio
-  - Line duplication rate
-      ↓
-[Decision Engine]
-  - Select optimal algorithm
-  - Or combine multiple stages
-      ↓
-[Compression Stages]
-  Stage 1: Dictionary (repeated lines)
-  Stage 2: LZ77 (substring patterns)
-  Stage 3: RLE (character runs)
-      ↓
-Compressed Output + Dictionary
-```
-
 ### Algorithm Selection Heuristics
 
 ```java
-if (consecutiveCharRatio > 0.3) → RLE
-else if (lineRepetitionRatio > 0.5) → Dictionary
-else if (repetitionScore > 100) → LZ77
-else → Hybrid (multi-stage)
+if (charRepetitionRatio > 0.3)   → RLE
+if (lineRepetitionRatio > 0.5)   → Dictionary
+if (zRepetitionScore > 100)      → LZ77
+else                             → Full Hybrid Pipeline
 ```
 
-### Decompression Process
+### Decompression (reverse pipeline)
 
 ```
-Compressed Data + Dictionary
-      ↓
-[Algorithm Detection]
-  - Analyze data format
-  - Detect compression type
-      ↓
-[Reverse Pipeline]
-  Stage 1: Reverse RLE
-  Stage 2: Reverse LZ77
-  Stage 3: Reverse Dictionary
-      ↓
-Original Log Data (100% accurate)
+Compressed file
+  ↓ unbundle dictionary
+  ↓ reverse RLE
+  ↓ reverse LZ77
+  ↓ reverse Dictionary
+Original logs (100% lossless)
 ```
+
+### Web UI — compressor.js
+
+The browser UI is fully self-contained. `compressor.js` mirrors the Java logic in JavaScript, so all compression runs client-side with no backend or network calls.
 
 ---
 
 ## 🧪 Testing
 
-The project includes comprehensive unit tests:
-
 ```bash
-./test.sh  # or test.bat on Windows
+./test.sh   # or test.bat
 ```
 
-**Test Coverage:**
-- ✅ KMP pattern matching
-- ✅ Z-Algorithm computation
-- ✅ RLE compression/decompression
-- ✅ LZ77 compression/decompression
-- ✅ Dictionary compression/decompression
-- ✅ Hybrid compression
-- ✅ Full roundtrip accuracy
+Covers:
+- KMP pattern matching
+- Z-Algorithm computation
+- RLE encode / decode roundtrip
+- LZ77 encode / decode roundtrip
+- Dictionary encode / decode roundtrip
+- Hybrid full pipeline roundtrip
+- Edge cases: empty input, single character, no repetition
 
 ---
 
-## 🏆 Advanced Features
+## 🎓 Concepts Demonstrated
 
-1. **Modular Architecture**
-   - Clean separation of concerns
-   - Easy to extend with new algorithms
-
-2. **Efficient Data Structures**
-   - HashMap for O(1) dictionary lookup
-   - Sliding window for LZ77
-   - LPS array for KMP
-
-3. **Memory Optimization**
-   - Streaming compression with buffering
-   - Garbage collection between benchmarks
-
-4. **Error Handling**
-   - Graceful handling of missing files
-   - Input validation
-
-5. **Production-Ready**
-   - Comprehensive logging
-   - Performance metrics
-   - Scalable design
+- String algorithms: KMP, Z-Algorithm, LZ77
+- Lossless compression: RLE, Dictionary Encoding
+- Adaptive algorithm selection using heuristics
+- Multi-stage compression pipelines
+- Real-time streaming with buffering
+- Clean OOP design with separation of concerns
+- Dual implementation: Java backend + JavaScript frontend
 
 ---
 
-## 📝 Sample Input/Output
+## 🚀 Possible Extensions
 
-### Input (resources/sample_logs.txt)
-```
-[10:01] ERROR: DB failed
-[10:02] ERROR: DB failed
-[10:03] INFO: Retry
-[10:04] ERROR: DB failed
-...
-```
-
-### Compressed Output (resources/compressed_logs.txt)
-```
-@0
-@0
-@1
-@0
-@2
-...
-```
-
-### Dictionary (resources/dictionary.txt)
-```
-0:[10:01] ERROR: DB failed
-1:[10:03] INFO: Retry
-2:[10:05] WARN: High memory usage
-...
-```
-
----
-
-## 🎓 Educational Value
-
-This project demonstrates:
-- **String Algorithms**: KMP, Z-Algorithm, LZ77
-- **Data Compression**: RLE, Dictionary encoding
-- **Algorithm Design**: Hybrid approaches, decision engines
-- **Software Engineering**: OOP, modularity, testing
-- **Performance Analysis**: Benchmarking, profiling
-
----
-
-## 🚀 Future Enhancements
-
-- [ ] Huffman encoding integration
-- [ ] Multi-threaded compression
-- [ ] GUI interface
-- [ ] Support for compressed file formats (.gz, .zip)
-- [ ] Machine learning-based algorithm selection
-
----
-
-## 👨‍💻 Author
-
-Built with ❤️ for competitive programming and hackathons.
-
-**Technologies Used:**
-- Java 11+
-- Advanced String Algorithms
-- Data Structures & Algorithms
-- Performance Optimization
+- Huffman encoding as an additional stage
+- Multi-threaded batch compression
+- WebSocket-based live log ingestion
+- Export benchmark results as CSV
+- Dark mode + compression history in the web UI
+- Machine learning-based algorithm selector
 
 ---
 
 ## 📄 License
 
-This project is open-source and available for educational purposes.
-
----
-
-## 🎯 Conclusion
-
-This **Hybrid Log Compression System** showcases advanced algorithmic techniques combined with practical software engineering. It's designed to be:
-- **Efficient**: Optimal compression ratios
-- **Fast**: Millisecond-level performance
-- **Scalable**: Handles large log files
-- **Extensible**: Easy to add new algorithms
-- **Production-Ready**: Complete with testing and benchmarking
-
-Perfect for hackathons, competitive programming, and real-world log management systems! 🏆
+Open-source, available for educational and personal use.

@@ -236,6 +236,100 @@
       background: #fff;
     }
 
+    /* ── ALGO INFO MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: #fff; border-radius: 16px;
+      padding: 36px; max-width: 560px; width: 90%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      transform: translateY(20px); transition: transform 0.2s;
+      max-height: 85vh; overflow-y: auto;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .modal-title { font-size: 20px; font-weight: 800; color: #2d3748; }
+    .modal-close {
+      background: #edf2f7; border: none; border-radius: 50%;
+      width: 32px; height: 32px; cursor: pointer;
+      font-size: 16px; color: #4a5568; display: flex; align-items: center; justify-content: center;
+    }
+    .modal-close:hover { background: #e2e8f0; }
+    .modal-badge {
+      display: inline-block; padding: 4px 12px; border-radius: 20px;
+      font-size: 12px; font-weight: 700; margin-bottom: 16px;
+    }
+    .modal-section { margin-bottom: 18px; }
+    .modal-section h4 { font-size: 13px; font-weight: 700; color: #667eea; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .modal-section p { font-size: 14px; color: #4a5568; line-height: 1.6; }
+    .modal-props { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .modal-prop {
+      background: #f7fafc; border: 1px solid #e2e8f0;
+      border-radius: 8px; padding: 10px 14px;
+    }
+    .modal-prop .prop-label { font-size: 11px; color: #718096; text-transform: uppercase; font-weight: 600; }
+    .modal-prop .prop-val { font-size: 14px; font-weight: 700; color: #2d3748; margin-top: 2px; }
+    .modal-example {
+      background: #0f1117; color: #68d391;
+      font-family: 'Courier New', monospace; font-size: 12px;
+      border-radius: 8px; padding: 14px; margin-top: 8px;
+      white-space: pre-wrap; word-break: break-all;
+    }
+
+    /* ── COMPARE MODAL ── */
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    .compare-table th {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff; padding: 10px 14px; text-align: left; font-weight: 700;
+    }
+    .compare-table th:first-child { border-radius: 8px 0 0 0; }
+    .compare-table th:last-child  { border-radius: 0 8px 0 0; }
+    .compare-table td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #2d3748; }
+    .compare-table tr:hover td { background: #f7fafc; }
+    .compare-table tr:last-child td { border-bottom: none; }
+    .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 10px;
+      font-size: 11px; font-weight: 700;
+    }
+    .tag-green  { background: #c6f6d5; color: #276749; }
+    .tag-yellow { background: #fefcbf; color: #744210; }
+    .tag-red    { background: #fed7d7; color: #742a2a; }
+    .tag-blue   { background: #bee3f8; color: #2a4365; }
+
+    /* ── NAVBAR COMPARE BTN ── */
+    .nav-compare-btn {
+      margin-left: auto;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.4);
+      color: #fff; padding: 8px 18px;
+      border-radius: 20px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+      backdrop-filter: blur(10px);
+    }
+    .nav-compare-btn:hover {
+      background: rgba(255,255,255,0.35);
+      transform: translateY(-1px);
+    }
+
+    /* ── CLICKABLE BADGE ── */
+    .badge.clickable {
+      cursor: pointer; transition: all 0.2s;
+    }
+    .badge.clickable:hover {
+      background: rgba(255,255,255,0.35);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
     /* ── MODE TABS ── */
     .mode-tabs {
       display: flex; gap: 8px; margin-bottom: 24px;
@@ -265,18 +359,19 @@
     <h1>Hybrid Log Compressor</h1>
     <p>KMP · Z-Algorithm · LZ77 · RLE · Dictionary Encoding</p>
   </div>
+  <button class="nav-compare-btn" onclick="openCompareModal()">📊 Compare Algorithms</button>
 </header>
 
 <div class="hero">
   <h2>Compress Logs with <span>Hybrid Algorithms</span></h2>
   <p>Upload a log file, choose an algorithm, and download the compressed output instantly.</p>
   <div class="badges">
-    <span class="badge">📦 LZ77 — Compression</span>
-    <span class="badge">� RLE — Compression</span>
-    <span class="badge">� Dictionary — Compression</span>
-    <span class="badge">� KMP — Pattern Detection</span>
-    <span class="badge">� Z-Algorithm — Repetition Analysis</span>
-    <span class="badge">🤖 Hybrid — Adaptive Engine</span>
+    <span class="badge clickable" onclick="openAlgoModal('LZ77')">📦 LZ77 — Compression</span>
+    <span class="badge clickable" onclick="openAlgoModal('RLE')">🔁 RLE — Compression</span>
+    <span class="badge clickable" onclick="openAlgoModal('DICT')">📖 Dictionary — Compression</span>
+    <span class="badge clickable" onclick="openAlgoModal('KMP')">🔍 KMP — Pattern Detection</span>
+    <span class="badge clickable" onclick="openAlgoModal('ZALGO')">🔬 Z-Algorithm — Repetition Analysis</span>
+    <span class="badge clickable" onclick="openAlgoModal('HYBRID')">🤖 Hybrid — Adaptive Engine</span>
   </div>
 </div>
 
@@ -648,6 +743,94 @@
 </footer>
 
 <div id="toast"></div>
+
+<!-- ── ALGO INFO MODAL ── -->
+<div class="modal-overlay" id="algo-modal-overlay" onclick="closeAlgoModal(event)">
+  <div class="modal" id="algo-modal">
+    <div class="modal-header">
+      <div class="modal-title" id="algo-modal-title"></div>
+      <button class="modal-close" onclick="closeAlgoModal(null)">✕</button>
+    </div>
+    <div id="algo-modal-body"></div>
+  </div>
+</div>
+
+<!-- ── COMPARE MODAL ── -->
+<div class="modal-overlay" id="compare-modal-overlay" onclick="closeCompareModal(event)">
+  <div class="modal" style="max-width:720px">
+    <div class="modal-header">
+      <div class="modal-title">📊 Algorithm Comparison</div>
+      <button class="modal-close" onclick="closeCompareModal(null)">✕</button>
+    </div>
+    <p style="font-size:14px;color:#718096;margin-bottom:20px">Side-by-side overview of all compression algorithms used in this system.</p>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Algorithm</th>
+          <th>Best For</th>
+          <th>Compression</th>
+          <th>Speed</th>
+          <th>Complexity</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>📦 LZ77</strong></td>
+          <td>Repeated substrings &amp; patterns</td>
+          <td><span class="tag tag-green">High</span></td>
+          <td><span class="tag tag-yellow">Medium</span></td>
+          <td><span class="tag tag-yellow">O(n·w)</span></td>
+        </tr>
+        <tr>
+          <td><strong>🔁 RLE</strong></td>
+          <td>Consecutive repeated characters</td>
+          <td><span class="tag tag-yellow">Medium</span></td>
+          <td><span class="tag tag-green">Fast</span></td>
+          <td><span class="tag tag-green">O(n)</span></td>
+        </tr>
+        <tr>
+          <td><strong>📖 Dictionary</strong></td>
+          <td>Repeated full log lines</td>
+          <td><span class="tag tag-green">High</span></td>
+          <td><span class="tag tag-green">Fast</span></td>
+          <td><span class="tag tag-green">O(n)</span></td>
+        </tr>
+        <tr>
+          <td><strong>🔍 KMP</strong></td>
+          <td>Pattern detection &amp; search</td>
+          <td><span class="tag tag-blue">Analysis only</span></td>
+          <td><span class="tag tag-green">Fast</span></td>
+          <td><span class="tag tag-green">O(n+m)</span></td>
+        </tr>
+        <tr>
+          <td><strong>🔬 Z-Algorithm</strong></td>
+          <td>Repetition scoring &amp; analysis</td>
+          <td><span class="tag tag-blue">Analysis only</span></td>
+          <td><span class="tag tag-green">Fast</span></td>
+          <td><span class="tag tag-green">O(n)</span></td>
+        </tr>
+        <tr>
+          <td><strong>🤖 Hybrid</strong></td>
+          <td>General-purpose log compression</td>
+          <td><span class="tag tag-green">Best</span></td>
+          <td><span class="tag tag-yellow">Medium</span></td>
+          <td><span class="tag tag-yellow">O(n·w)</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top:24px;background:#f7fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px">
+      <h4 style="font-size:13px;font-weight:700;color:#667eea;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px">🤖 Hybrid Pipeline</h4>
+      <p style="font-size:13px;color:#4a5568;line-height:1.7">
+        The Hybrid engine chains three stages:<br>
+        <strong>1. Dictionary Encoding</strong> — replaces repeated lines with short IDs<br>
+        <strong>2. LZ77</strong> — compresses repeated substrings in the dictionary output<br>
+        <strong>3. RLE</strong> — collapses any remaining character runs<br>
+        The adaptive selector picks the best single algorithm when the full pipeline isn't optimal.
+      </p>
+    </div>
+  </div>
+</div>
 
 <script src="compressor.js"></script>
 <script>
@@ -1072,6 +1255,171 @@
     t.textContent = msg;
     t.className = 'show ' + type;
     setTimeout(() => t.className = '', 3000);
+  }
+
+  // ── Algorithm Info Modal ──
+  const ALGO_INFO = {
+    LZ77: {
+      title: '📦 LZ77 Compression',
+      badge: { text: 'Lossless · Sliding Window', bg: '#ebf4ff', color: '#2b6cb0' },
+      description: 'LZ77 is a dictionary-based compression algorithm that replaces repeated occurrences of data with references to a sliding window of previously seen content. It was invented by Abraham Lempel and Jacob Ziv in 1977 and forms the basis of many modern formats like ZIP, gzip, and PNG.',
+      howItWorks: 'The algorithm scans the input using a sliding window (search buffer). When it finds a match for the current position in the window, it emits a token <offset, length, next_char> instead of the raw bytes. Longer matches produce better compression.',
+      props: [
+        { label: 'Type', val: 'Sliding Window' },
+        { label: 'Complexity', val: 'O(n · w)' },
+        { label: 'Window Size', val: '256 chars' },
+        { label: 'Lookahead', val: '18 chars' },
+        { label: 'Best For', val: 'Repeated substrings' },
+        { label: 'Speed', val: 'Medium' },
+      ],
+      example: {
+        input:  '[10:01] ERROR: DB failed\n[10:02] ERROR: DB failed',
+        output: '<0,0,[><0,0,1><0,0,0><0,0,:><0,0,0><0,0,1><0,0,]><0,0, >...\n<24,23,\\0>'
+      }
+    },
+    RLE: {
+      title: '🔁 Run-Length Encoding',
+      badge: { text: 'Lossless · Sequential', bg: '#f0fff4', color: '#276749' },
+      description: 'Run-Length Encoding (RLE) is one of the simplest compression algorithms. It replaces consecutive runs of the same character with a count and the character. It is extremely fast and works best when the data contains long runs of repeated characters.',
+      howItWorks: 'The algorithm scans the input character by character. When it finds a run of more than 3 identical characters, it replaces them with ~N<char> where N is the count. Runs of 3 or fewer are left as-is to avoid expansion.',
+      props: [
+        { label: 'Type', val: 'Run-Length' },
+        { label: 'Complexity', val: 'O(n)' },
+        { label: 'Min Run', val: '4 chars' },
+        { label: 'Max Run', val: '9999 chars' },
+        { label: 'Best For', val: 'Char repetition' },
+        { label: 'Speed', val: 'Very Fast' },
+      ],
+      example: {
+        input:  'AAAAAABBBBBCCDDDDDDDDDD',
+        output: '~6A~5BCC~10D'
+      }
+    },
+    DICT: {
+      title: '📖 Dictionary Encoding',
+      badge: { text: 'Lossless · Line-Level', bg: '#faf5ff', color: '#553c9a' },
+      description: 'Dictionary Encoding replaces repeated log lines with short numeric IDs. A dictionary maps each unique line to an integer, and the compressed output stores only the IDs. This is extremely effective for log files where the same messages appear hundreds of times.',
+      howItWorks: 'The algorithm scans each line of the input. The first time a line is seen it is assigned an incremental ID and stored in the dictionary. Every occurrence (including the first) is replaced with @ID in the output. The dictionary is bundled alongside the compressed data for decompression.',
+      props: [
+        { label: 'Type', val: 'Dictionary' },
+        { label: 'Complexity', val: 'O(n)' },
+        { label: 'Granularity', val: 'Line-level' },
+        { label: 'ID Format', val: '@N' },
+        { label: 'Best For', val: 'Repeated lines' },
+        { label: 'Speed', val: 'Very Fast' },
+      ],
+      example: {
+        input:  '[10:01] ERROR: DB failed\n[10:02] ERROR: DB failed\n[10:03] INFO: Retry',
+        output: 'Dictionary:\n0:[10:01] ERROR: DB failed\n1:[10:03] INFO: Retry\n\nCompressed:\n@0\n@0\n@1'
+      }
+    },
+    KMP: {
+      title: '🔍 KMP — Pattern Detection',
+      badge: { text: 'Pattern Matching · O(n+m)', bg: '#fff5f5', color: '#742a2a' },
+      description: 'The Knuth-Morris-Pratt (KMP) algorithm is a linear-time string search algorithm. In this system it is used for pattern detection — finding how many times specific error keywords (ERROR, WARN, FATAL, etc.) appear in the log data, enabling fast analytics without scanning the full text repeatedly.',
+      howItWorks: 'KMP preprocesses the search pattern to build a "failure function" (partial match table). This table lets the algorithm skip characters intelligently when a mismatch occurs, avoiding redundant comparisons. The result is O(n+m) time where n is the text length and m is the pattern length.',
+      props: [
+        { label: 'Type', val: 'String Search' },
+        { label: 'Complexity', val: 'O(n + m)' },
+        { label: 'Preprocessing', val: 'Failure function' },
+        { label: 'Use in System', val: 'Analytics' },
+        { label: 'Best For', val: 'Pattern counting' },
+        { label: 'Speed', val: 'Fast' },
+      ],
+      example: {
+        input:  'Text: "[10:01] ERROR: DB failed [10:02] ERROR: timeout"\nPattern: "ERROR"',
+        output: 'Match at index 7\nMatch at index 31\nTotal occurrences: 2'
+      }
+    },
+    ZALGO: {
+      title: '🔬 Z-Algorithm — Repetition Analysis',
+      badge: { text: 'Repetition Scoring · O(n)', bg: '#f0fff4', color: '#1a4731' },
+      description: 'The Z-Algorithm computes a Z-array where Z[i] is the length of the longest substring starting at position i that is also a prefix of the string. In this system it is used to score how repetitive a log file is, which drives the adaptive algorithm selector in the Hybrid engine.',
+      howItWorks: 'The algorithm maintains a window [l, r] representing the rightmost Z-box found so far. For each position i it either reuses a previously computed value or extends the window by direct comparison. The repetition score is the sum of all Z values greater than 5, giving a measure of structural redundancy.',
+      props: [
+        { label: 'Type', val: 'String Analysis' },
+        { label: 'Complexity', val: 'O(n)' },
+        { label: 'Output', val: 'Z-array + score' },
+        { label: 'Use in System', val: 'Algo selection' },
+        { label: 'Best For', val: 'Repetition scoring' },
+        { label: 'Speed', val: 'Fast' },
+      ],
+      example: {
+        input:  '"aabxaaabxaa" → Z-array',
+        output: 'Z = [11, 1, 0, 0, 3, 1, 0, 0, 2, 1, 0]\nRepetition score: 6\n→ Suggests LZ77 for compression'
+      }
+    },
+    HYBRID: {
+      title: '🤖 Hybrid — Adaptive Engine',
+      badge: { text: 'Multi-Stage · Best Ratio', bg: '#fffbeb', color: '#744210' },
+      description: 'The Hybrid engine is a multi-stage compression pipeline that chains Dictionary Encoding, LZ77, and RLE in sequence. It also includes an adaptive selector that uses Z-Algorithm scoring and line-repetition analysis to automatically pick the best single algorithm when the full pipeline is not optimal.',
+      howItWorks: 'Stage 1 (Dictionary) replaces repeated lines with IDs. Stage 2 (LZ77) compresses repeated substrings in the dictionary output. Stage 3 (RLE) collapses any remaining character runs. The adaptive selector runs heuristics: high char-repetition → RLE, high line-repetition → Dictionary, high Z-score → LZ77, otherwise full Hybrid pipeline.',
+      props: [
+        { label: 'Stage 1', val: 'Dictionary' },
+        { label: 'Stage 2', val: 'LZ77' },
+        { label: 'Stage 3', val: 'RLE' },
+        { label: 'Selector', val: 'Z + line heuristics' },
+        { label: 'Best For', val: 'General logs' },
+        { label: 'Compression', val: 'Best overall' },
+      ],
+      example: {
+        input:  '20 lines, 12 duplicates\n→ Adaptive selector runs',
+        output: 'Line rep ratio: 0.6 → Dictionary selected\nStage 1: 480B → 120B\nStage 2: 120B → 98B\nStage 3: 98B → 91B\nFinal ratio: 81%'
+      }
+    }
+  };
+
+  function openAlgoModal(algo) {
+    const info = ALGO_INFO[algo];
+    if (!info) return;
+
+    document.getElementById('algo-modal-title').textContent = info.title;
+
+    const propsHtml = info.props.map(p => `
+      <div class="modal-prop">
+        <div class="prop-label">${p.label}</div>
+        <div class="prop-val">${p.val}</div>
+      </div>`).join('');
+
+    document.getElementById('algo-modal-body').innerHTML = `
+      <span class="modal-badge" style="background:${info.badge.bg};color:${info.badge.color}">${info.badge.text}</span>
+      <div class="modal-section">
+        <h4>Overview</h4>
+        <p>${info.description}</p>
+      </div>
+      <div class="modal-section">
+        <h4>How It Works</h4>
+        <p>${info.howItWorks}</p>
+      </div>
+      <div class="modal-section">
+        <h4>Properties</h4>
+        <div class="modal-props">${propsHtml}</div>
+      </div>
+      <div class="modal-section">
+        <h4>Example</h4>
+        <div style="font-size:12px;color:#718096;margin-bottom:4px">Input:</div>
+        <div class="modal-example">${escapeHtml(info.example.input)}</div>
+        <div style="font-size:12px;color:#718096;margin:8px 0 4px">Output:</div>
+        <div class="modal-example">${escapeHtml(info.example.output)}</div>
+      </div>
+    `;
+
+    document.getElementById('algo-modal-overlay').classList.add('open');
+  }
+
+  function closeAlgoModal(event) {
+    if (event && event.target !== document.getElementById('algo-modal-overlay')) return;
+    document.getElementById('algo-modal-overlay').classList.remove('open');
+  }
+
+  // ── Compare Modal ──
+  function openCompareModal() {
+    document.getElementById('compare-modal-overlay').classList.add('open');
+  }
+
+  function closeCompareModal(event) {
+    if (event && event.target !== document.getElementById('compare-modal-overlay')) return;
+    document.getElementById('compare-modal-overlay').classList.remove('open');
   }
 </script>
 </body>
